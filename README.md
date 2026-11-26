@@ -1,69 +1,247 @@
-# AI Customer Support Assistant (RAG)
+# 🤖 AI Customer Support
 
-A support chatbot that answers **only from a knowledge base**. It retrieves the relevant policy from Pinecone, asks a Groq-hosted Llama model to answer from those passages, and shows the sources it used.
+### Intelligent, Context-Aware Customer Support Powered by RAG, Pinecone & Groq
 
-**Stack:** Python, Pinecone (vector DB + hosted embeddings), Groq API, Streamlit.
+<p align="center">
+  An AI-powered support assistant that retrieves information from a trusted knowledge base and generates context-grounded answers with source citations.
+</p>
 
-## How it works
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" />
+  <img src="https://img.shields.io/badge/Pinecone-000000?style=for-the-badge&logo=pinecone&logoColor=white" />
+  <img src="https://img.shields.io/badge/Groq-LLM-orange?style=for-the-badge" />
+</p>
 
-```
-Question -> rewrite follow-ups -> embed (Pinecone) -> top-k search -> score filter
-         -> prompt with numbered passages -> Groq (streamed) -> citation check -> answer + sources
-```
+<p align="center">
+  <b>Retrieval-Augmented Generation • Semantic Search • LLM Integration • Hallucination Reduction</b>
+</p>
 
-| Concept | Where |
+---
+
+## ✨ About the Project
+
+AI Customer Support is a knowledge-base-driven chatbot designed to make customer support smarter, faster, and more reliable.
+
+Unlike traditional chatbots that generate answers solely from an LLM's internal knowledge, this application uses **Retrieval-Augmented Generation (RAG)** to retrieve relevant information before generating a response.
+
+The system searches a knowledge base using vector embeddings, retrieves relevant context through Pinecone, and uses a Groq-hosted language model to generate a helpful response.
+
+**The goal:** Make AI responses more relevant, context-aware, and grounded in available information.
+
+---
+
+## 🚀 Features
+
+| Feature | Description |
 |---|---|
-| Chunking by heading | `rag/chunker.py` |
-| Embeddings + indexing | `rag/embeddings.py`, `ingest.py` |
-| Retrieval + score threshold | `rag/retriever.py` |
-| Prompt engineering | `SYSTEM_PROMPT` in `rag/generator.py` |
-| Context management | `_trim()` keeps the last 6 messages; `rewrite_query()` makes follow-ups searchable |
-| Hallucination reduction | score threshold, no-LLM fallback, "answer only from context" rules, temperature 0.1, citation sanitizer, uncited-answer warning |
-| Source citations | `[1]`, `[2]` markers mapped to the Sources panel |
-| UI | `app.py` |
+| 🧠 RAG Pipeline | Generates answers grounded in retrieved knowledge |
+| 🔎 Semantic Search | Finds information based on meaning, not just keywords |
+| ⚡ Pinecone Vector DB | Efficient similarity-based information retrieval |
+| 🤖 Groq LLM | Fast LLM-powered response generation |
+| 💬 Conversational Memory | Understands follow-up questions using recent chat history |
+| 📚 Source Citations | Displays references supporting generated answers |
+| 🛡️ Hallucination Reduction | Uses relevance filtering and context-restricted prompts |
+| 📊 Retrieval Evaluation | Evaluates retrieval relevance for different questions |
+| 🌐 Streamlit UI | Simple and interactive chatbot experience |
 
-## Setup
+---
+
+## 🏗️ System Architecture
+
+<p align="center">
+  <img src="https://img.shields.io/badge/USER-QUESTION-2563EB?style=flat-square" />
+  <br/>⬇️<br/>
+  <img src="https://img.shields.io/badge/QUERY-REWRITING-7C3AED?style=flat-square" />
+  <br/>⬇️<br/>
+  <img src="https://img.shields.io/badge/EMBEDDING-GENERATION-0891B2?style=flat-square" />
+  <br/>⬇️<br/>
+  <img src="https://img.shields.io/badge/PINECONE-VECTOR-000000?style=flat-square" />
+  <br/>⬇️<br/>
+  <img src="https://img.shields.io/badge/CONTEXT-RETRIEVAL-059669?style=flat-square" />
+  <br/>⬇️<br/>
+  <img src="https://img.shields.io/badge/GROQ-LLM-EB6B25?style=flat-square" />
+  <br/>⬇️<br/>
+  <img src="https://img.shields.io/badge/ANSWER-+%20CITATIONS-16A34A?style=flat-square" />
+</p>
+
+### How It Works
+
+1. **User Query:** The user asks a question through the Streamlit interface.
+2. **Query Rewriting:** Follow-up questions are rewritten using recent conversation history.
+3. **Embedding Generation:** The question is converted into a vector representation.
+4. **Semantic Retrieval:** Pinecone searches for relevant knowledge-base chunks.
+5. **Context Filtering:** Low-relevance results are filtered using a score threshold.
+6. **Response Generation:** Groq generates an answer using the retrieved context.
+7. **Citation Handling:** Source references are validated and included with the response.
+
+---
+
+## 🛠️ Tech Stack
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,streamlit" />
+</p>
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application logic |
+| Streamlit | Chatbot interface |
+| Pinecone | Vector database and semantic retrieval |
+| multilingual-e5-large | Text embedding model |
+| Groq API | LLM inference |
+| Prompt Engineering | Context-grounded answer generation |
+
+---
+
+## 📂 Project Structure
+
+```text
+AI_CUSTOMER_SUPPORT/
+│
+├── rag/
+│   ├── chunker.py          # Document chunking
+│   ├── embeddings.py       # Embedding generation
+│   ├── retriever.py        # Semantic retrieval
+│   └── generator.py        # LLM response generation
+│
+├── ingest.py               # Knowledge-base ingestion
+├── eval_retrieval.py       # Retrieval evaluation
+├── app.py                  # Streamlit application
+├── requirements.txt
+├── .env.example
+└── README.md
+```
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Rudranil2004-Das/AI_CUSTOMER_SUPPORT.git
+
+cd AI_CUSTOMER_SUPPORT
+```
+
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
-copy .env.example .env          # macOS/Linux: cp .env.example .env
 ```
 
-Add your `PINECONE_API_KEY` and `GROQ_API_KEY` to `.env`.
+**Windows:**
+```powershell
+.venv\Scripts\activate
+```
 
-## Run
+**macOS / Linux:**
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
 
 ```bash
-python ingest.py                # creates the index and uploads the knowledge base
+pip install -r requirements.txt
+```
+
+### 4. Configure API Keys
+
+Create a `.env` file in the root directory:
+
+```env
+PINECONE_API_KEY=your_pinecone_api_key
+GROQ_API_KEY=your_groq_api_key
+```
+
+> 🔐 Keep your API keys private. Never upload your `.env` file to GitHub.
+
+### 5. Ingest Knowledge Base
+
+```bash
+python ingest.py
+```
+
+### 6. Launch the Application
+
+```bash
 streamlit run app.py
 ```
 
-You can also click **Rebuild index** in the app sidebar instead of running `ingest.py`.
+---
 
-## Try these
+## 🛡️ Making AI Responses More Reliable
 
-- What is your refund policy?
-- My order is delayed. What can I do?
-- I can't log in to my account
-- Is there a refund on a cancelled pre-order? (follow-up style: ask "how long does it take?" afterwards)
-- What's the capital of France? (should decline and offer human support)
+One of the main design goals of this project is to reduce unsupported AI-generated answers.
 
-## Tune and test
+The application incorporates:
 
-Run `python eval_retrieval.py`. It prints the top match and score for each test question, including off-topic ones. Pick a **minimum score** above the off-topic scores and below the on-topic ones, then set it in `rag/config.py` (or the sidebar slider).
+- **Relevance Thresholding:** Filters weak retrieval matches.
+- **Grounded Prompting:** Instructs the LLM to use retrieved context.
+- **Fallback Responses:** Avoids generating an answer when relevant context is unavailable.
+- **Low-Temperature Generation:** Encourages more consistent responses.
+- **Citation Validation:** Checks source references in generated answers.
+- **Conversation Context:** Rewrites follow-up questions using recent messages.
 
-## Use your own knowledge base
+*These techniques reduce hallucination risk but cannot guarantee completely error-free answers.*
 
-Replace the files in `data/knowledge_base/` with your own Markdown. Use one `# Title` and `## Section` headings, then run `python ingest.py --reset`. Update `COMPANY`, `SUPPORT_EMAIL` and `SUPPORT_PHONE` in `rag/config.py`.
+---
 
-## Notes
+## 📈 Retrieval Evaluation
 
-- The embedding model is `multilingual-e5-large` (1024 dimensions) via Pinecone inference, so no separate embedding provider is needed.
-- If Groq retires the default model, set `GROQ_MODEL` in `.env` to a current one.
-- Deploy on Streamlit Community Cloud by adding both keys under App settings > Secrets.
+The project includes a retrieval evaluation script to inspect how effectively the system finds relevant knowledge-base content.
 
-## Ideas to extend
+```bash
+python eval_retrieval.py
+```
 
-Hybrid search (keywords + vectors), a reranker, answer feedback buttons (thumbs up/down logged to a file), PDF ingestion, and a ticket-handoff form when the assistant can't answer.
+This helps examine retrieval behavior for both relevant and out-of-scope questions.
+
+---
+
+## 🔮 Future Enhancements
+
+- [ ] FastAPI backend and REST API integration
+- [ ] Automated RAG evaluation metrics
+- [ ] Docker-based deployment
+- [ ] Multiple knowledge-base support
+- [ ] User authentication and chat history
+- [ ] Advanced monitoring and observability
+
+---
+
+## 💡 Key Learning Outcomes
+
+Building this project helped me explore practical applications of:
+
+- Retrieval-Augmented Generation (RAG)
+- Vector embeddings and semantic search
+- Pinecone vector database integration
+- LLM API integration and prompt engineering
+- Conversational query rewriting
+- Context management and citation handling
+- Retrieval evaluation and hallucination reduction
+
+---
+
+## 👨‍💻 Author
+
+<p align="center">
+  <b>Rudranil Das</b>
+  <br/>
+  Python Developer | AI & Machine Learning Enthusiast
+  <br/><br/>
+  <a href="https://github.com/Rudranil2004-Das">GitHub</a> •
+  <a href="https://www.linkedin.com/in/rudranil-das-34783725b">LinkedIn</a> •
+  <a href="https://portfolio-jhlp.vercel.app/">Portfolio</a>
+</p>
+
+---
+
+<p align="center">
+  ⭐ If you find this project interesting, consider giving it a star!
+  <br/><br/>
+  <b>Built with Python, RAG, and a passion for practical AI.</b>
+</p>
